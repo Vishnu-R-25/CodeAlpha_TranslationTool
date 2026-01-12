@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Translation Tool</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>🌍 Language Translator</h1>
+    
+    <textarea id="inputText" placeholder="Enter text to translate..."></textarea>
+
+    <div class="language-selector">
+        <div>
+            <label>From:</label>
+            <select id="sourceLang">
+                <option value="en">English</option>
+                <option value="ta">Tamil</option>
+                <option value="ml">Malayalam</option>
+                <option value="hi">Hindi</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+            </select>
+        </div>
+        
+        <div>
+            <label>To:</label>
+            <select id="targetLang">
+                <option value="ta">Tamil</option>
+                <option value="en">English</option>
+                <option value="ml">Malayalam</option>
+                <option value="hi">Hindi</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+            </select>
+        </div>
+    </div>
+
+    <button id="translateBtn">🔄 Translate</button>
+
+    <div id="result"></div>
+    <div id="error" style="color: red; display: none;"></div>
+</div>
+
+<script>
+document.getElementById('translateBtn').addEventListener('click', function() {
+    const text = document.getElementById('inputText').value.trim();
+    const source = document.getElementById('sourceLang').value;
+    const target = document.getElementById('targetLang').value;
+    const resultDiv = document.getElementById('result');
+    const errorDiv = document.getElementById('error');
+    
+    // Clear previous results
+    resultDiv.innerHTML = '';
+    errorDiv.innerHTML = '';
+    errorDiv.style.display = 'none';
+    
+    // Validation
+    if (!text) {
+        errorDiv.innerHTML = '⚠️ Please enter text to translate';
+        errorDiv.style.display = 'block';
+        return;
+    }
+    
+    // Show loading
+    resultDiv.innerHTML = '⏳ Translating...';
+    resultDiv.style.display = 'block';
+    
+    // Make request
+    fetch('/translate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            text: text,
+            source: source,
+            target: target
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Response:', data);
+        
+        if (data.translated) {
+            resultDiv.innerHTML = '<strong>✅ Translation:</strong><br>' + data.translated;
+            resultDiv.style.background = '#e8f5e9';
+            resultDiv.style.padding = '15px';
+            resultDiv.style.borderRadius = '6px';
+            resultDiv.style.marginTop = '20px';
+            resultDiv.style.border = '2px solid #4caf50';
+        } else if (data.error) {
+            errorDiv.innerHTML = '❌ Error: ' + data.error;
+            errorDiv.style.display = 'block';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        errorDiv.innerHTML = '❌ Network Error: ' + error.message;
+        errorDiv.style.display = 'block';
+    });
+});
+</script>
+</body>
+</html>
